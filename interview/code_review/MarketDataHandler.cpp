@@ -100,14 +100,12 @@ public:
     ~MarketDataHandlerFixed() { 
         running_ = false; 
         worker_.join(); 
-        //join missed
     }
 
     // Called by the feed thread for every incoming packet.
     void on_packet(const std::string& packet) {
         std::string symbol = parse_symbol(packet);
         Quote q = parse_quote(packet);
-        //lock guard is needed
         {
             std::lock_guard lock(latest_mutex_);
             if (q.bid > q.ask) {            // crossed quote, ignore
@@ -120,17 +118,14 @@ public:
             std::lock_guard lock(pending_mutex_); 
             pending_.push_back(std::string(symbol));
         }
-        //unlock should be here 
     }
 
     // Called by strategy threads before every decision.
 
-    //return long long
     std::optional<long long> mid(std::string_view symbol) const {
         long long bid = 0, ask = 0; 
         {
             std::lock_guard lock(latest_mutex_);
-            //find and if 
             auto it = latest_.find(std::string(symbol)); 
             if(it == latest_.end()) {
                 return std::nullopt; 
@@ -189,7 +184,6 @@ private:
         // ... send q to all subscribers over TCP
     }
 
-    //no string view!
     std::string parse_symbol(const std::string& packet) {
         return std::string(packet.substr(0, 8));
     }
