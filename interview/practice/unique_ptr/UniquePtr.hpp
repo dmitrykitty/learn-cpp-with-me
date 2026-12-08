@@ -9,6 +9,15 @@ struct DefaultDeleter {
     }
 };
 
+template <typename T>
+struct DefaultDeleter<T[]> {
+    void operator()(T* ptr) const noexcept {
+        delete[] ptr; 
+    }
+};
+
+
+
 template <typename T, typename D = DefaultDeleter<T>> 
 class UniquePtr {
     T* ptr_ {nullptr}; 
