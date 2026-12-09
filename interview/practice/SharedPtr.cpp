@@ -37,6 +37,13 @@ public:
         return *this;
     }
 
+
+    //or copy and swap idiom for simplicity
+    SharedPtr operator=(SharedPtr<T> o) noexcept {
+        swap(o);
+        return *this; 
+    }
+
     ~SharedPtr() {
         drop_ref(); 
     }
